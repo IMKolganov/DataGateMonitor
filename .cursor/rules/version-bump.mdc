@@ -1,0 +1,11 @@
+---
+description: Every shipped change bumps the version of the project it touches.
+alwaysApply: true
+---
+
+# Version bump on every change
+
+- Any change that will reach `main` (feature, fix, dependency or SharedModels bump) must bump the version of **each project it touches** in the same PR.
+- Bump all fields together: .NET `Version` + `AssemblyVersion` + `FileVersion`; frontend `package.json` `version` (and `package-lock.json`).
+- A library (SharedModels) bumps itself; every consumer that adopts it also bumps its own version.
+- Before opening a PR, check the version was bumped; if not, bump it first.
