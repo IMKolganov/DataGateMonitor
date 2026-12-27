@@ -36,7 +36,7 @@ Tables `ClientDiagnosticReports` (unique `ReportId`; indexes on received time, p
 
 ## 4. Known limitations
 
-* SharedModels 1.0.92 is not published: the backend does not restore from nuget.org until it is (branch `nuget/release/v1.0.92`). Verification used a scratch copy with a local feed.
+* SharedModels 1.0.94 is published on nuget.org and contains the diagnostics contracts.
 * ASN is populated only when the operator supplies a MaxMind ASN `.mmdb` (`Network:AsnDatabasePath`); nothing is downloaded. The reading path against a real `.mmdb` is not covered by tests (no database file in the repo); missing/corrupt file is covered. Country/ASN come from the upload address with Low confidence, skipped for delayed uploads and for uploads through the VPN.
 * Attempt de-duplication is enforced by the database (partial unique index); collisions drop only the known attempt.
 * Availability history exists only from the moment the snapshot service is deployed; earlier ranges are `Unknown` (the existing monitoring keeps only the current probe result). Probe results are available only for servers with availability monitoring enabled.
