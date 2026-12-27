@@ -32,7 +32,7 @@ Privacy: typed allowlisted fields only; no raw IP (only a country from GeoLite, 
 
 ## 3. Database objects
 
-Tables `ClientDiagnosticReports` (unique `ReportId`; indexes on received time, partial session+sequence, partial server+time, platform+version+time, event+time, partial reason+time) and `ClientConnectionAttempts` (cascade FK only to the reports table; partial server+time, received time, partial attempt id). A third table `ClientDiagnosticServerAvailabilitySnapshots` stores server availability history (section 5). `ClientConnectionAttempts.AttemptId` has a **partial unique** index (`WHERE "AttemptId" IS NOT NULL`). Migration `20261227142410_AddClientDiagnostics` (3 tables, 13 indexes) is create-only.
+Tables `ClientDiagnosticReports` (unique `ReportId`; indexes on received time, partial session+sequence, partial server+time, platform+version+time, event+time, partial reason+time) and `ClientConnectionAttempts` (cascade FK only to the reports table; partial server+time, received time, partial attempt id). A third table `ClientDiagnosticServerAvailabilitySnapshots` stores server availability history (section 5). `ClientConnectionAttempts.AttemptId` has a **partial unique** index (`WHERE "AttemptId" IS NOT NULL`). Migration `20261227163752_AddClientDiagnostics` (3 tables, 13 indexes) is create-only.
 
 ## 4. Known limitations
 

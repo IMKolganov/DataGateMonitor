@@ -4,7 +4,7 @@ Nothing here has been run against production. No deploy, push, package publish o
 
 ## 0. What ships
 
-* Three new tables (`ClientDiagnosticReports`, `ClientConnectionAttempts`, `ClientDiagnosticServerAvailabilitySnapshots`), migration `20261227142410_AddClientDiagnostics` (create-only, includes a partial unique index on `AttemptId`).
+* Three new tables (`ClientDiagnosticReports`, `ClientConnectionAttempts`, `ClientDiagnosticServerAvailabilitySnapshots`), migration `20261227163752_AddClientDiagnostics` (create-only, includes a partial unique index on `AttemptId`).
 * Three anonymous endpoints, eleven admin read endpoints, two background services (cleanup, availability snapshots; both start only when `ClientDiagnostics` is enabled / their switch is on).
 * Everything is **inert by default**: `ClientDiagnostics:Enabled=false`, failover flags `false`.
 * The migration and the code touch no existing table, column, endpoint, enum or option.
@@ -56,7 +56,7 @@ ClientDiagnostics__Platforms__Linux__Enabled=false
 Pre-checks (production DB, read-only):
 
 ```sql
-SELECT "MigrationId" FROM xgb_dashopnvpn."__EFMigrationsHistoryDashboardVpn" ORDER BY 1 DESC LIMIT 3;  -- expect 20261223215525_AddXrayNodeConfigToVpnServer on top
+SELECT "MigrationId" FROM xgb_dashopnvpn."__EFMigrationsHistoryDashboardVpn" ORDER BY 1 DESC LIMIT 3;  -- expect 20261227145437_AddDeviceInstalledApps on top
 SELECT pg_size_pretty(pg_database_size(current_database()));                                         -- confirm free disk (see storage table)
 ```
 
@@ -64,7 +64,7 @@ Review the SQL, then apply it with the usual process (the backend also applies p
 
 ```bash
 cd backend
-dotnet ef migrations script 20261223215525_AddXrayNodeConfigToVpnServer 20261227142410_AddClientDiagnostics \
+dotnet ef migrations script 20261227145437_AddDeviceInstalledApps 20261227163752_AddClientDiagnostics \
   --project DataGateMonitor.DataBase/DataGateMonitor.DataBase.csproj \
   --startup-project DataGateMonitor/DataGateMonitor.csproj --context ApplicationDbContext -o up.sql
 # review up.sql: 3 CREATE TABLE + 13 CREATE INDEX + 1 history INSERT, nothing else
@@ -75,7 +75,7 @@ The statements only create new objects; they take no lock on existing tables. Th
 
 ### Phase 2 – deploy backend, diagnostics and failover disabled
 
-Deploy the build with no `ClientDiagnostics__*` variables. Version `1.0.3.156`, needs SharedModels `1.0.92` from nuget.org (publish first: branch `nuget/release/v1.0.92`).
+Deploy the build with no `ClientDiagnostics__*` variables. Version `1.0.3.160`, needs SharedModels `1.0.94` from nuget.org (published).
 
 ### Phase 3 – validate legacy clients and existing endpoints
 
@@ -196,7 +196,7 @@ SELECT min("ReceivedAtUtc") oldest FROM xgb_dashopnvpn."ClientDiagnosticReports"
 | Stop cleanup | `ClientDiagnostics__Retention__CleanupEnabled=false` | kept |
 | Stop one platform / old versions | `…Platforms__<P>__Enabled=false` or raise `MinClientVersion` | kept |
 | Backend binary rollback | Deploy the previous image. | The previous version never references the new tables; **no schema rollback needed**. New clients get 404 on all three routes and fall back to legacy behaviour (see API doc 6). |
-| Remove the feature entirely (optional, destructive, not needed to disable it) | `psql -1 -f down.sql` (generated with `dotnet ef migrations script 20261227142410_AddClientDiagnostics 20261223215525_AddXrayNodeConfigToVpnServer`): three `DROP TABLE`, one history `DELETE` | diagnostics data lost; business data untouched |
+| Remove the feature entirely (optional, destructive, not needed to disable it) | `psql -1 -f down.sql` (generated with `dotnet ef migrations script 20261227163752_AddClientDiagnostics 20261227145437_AddDeviceInstalledApps`): three `DROP TABLE`, one history `DELETE` | diagnostics data lost; business data untouched |
 
 Database compatibility after application rollback: migration only adds objects, so both the new and the previous binary run on the migrated database. The Down migration (verified on a disposable database: up → down → up, existing tables untouched) is never required.
 
