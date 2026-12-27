@@ -1,0 +1,361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ClientDiagnosticReportRequest",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer"
+    },
+    "reportId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "connectionSessionId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "attemptId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "sequenceNumber": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "installationId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "occurredAtUtc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "eventType": {
+      "type": "string"
+    },
+    "severity": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "client": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "buildNumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "osVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "architecture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deviceModel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "engineVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "platform",
+        "version"
+      ]
+    },
+    "network": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "internetAvailable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "backendAvailable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "networkChanged": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ipv4Available": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ipv6Available": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "uploadedThroughVpn": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "connection": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "serverId": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "protocol": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transport": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "selectionMode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "connectedDurationMs": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "failure": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "stage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nativeErrorCode": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "userInitiated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "recovery": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "sameServerAttempts": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "alternativeServerAttempts": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "recovered": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "originalServerId": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "newServerId": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "durationMs": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "attempts": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "serverId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "protocol": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transport": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "durationMs": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "offsetMs": {
+            "type": "integer"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "stage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "serverId": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "occurredAtUtc",
+    "eventType",
+    "client"
+  ]
+}
