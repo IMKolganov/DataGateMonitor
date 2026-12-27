@@ -3,7 +3,7 @@
   "info": {
     "title": "DataGate client diagnostics API",
     "version": "1.0.0",
-    "description": "Generated from DataGateMonitor.SharedModels 1.0.92 (System.Text.Json schema exporter). Wire values are strings; see docs/client-diagnostics-api.md for enum values, limits and lifecycle rules."
+    "description": "Generated from DataGateMonitor.SharedModels 1.0.94 (System.Text.Json schema exporter). Wire values are strings; see docs/client-diagnostics-api.md for enum values, limits and lifecycle rules."
   },
   "paths": {
     "/api/v1/client-diagnostics/ingest": {

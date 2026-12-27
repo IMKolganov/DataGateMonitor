@@ -1,7 +1,7 @@
 # Client diagnostics API (for client developers)
 
 Audience: whoever implements diagnostics in the Android, Windows, macOS, iOS and Linux clients.
-Backend: `DataGateMonitorBackend` branch `feat/client-diagnostics`, SharedModels **1.0.92** (not yet published to nuget.org).
+Backend: `DataGateMonitorBackend` 1.0.3.160, SharedModels **1.0.94** (on nuget.org).
 Machine-readable contract: [`client-diagnostics-openapi.json`](client-diagnostics-openapi.json) (OpenAPI 3.0.3) and
 [`client-diagnostics-report.schema.json`](client-diagnostics-report.schema.json) (JSON Schema 2020-12 of one report).
 
