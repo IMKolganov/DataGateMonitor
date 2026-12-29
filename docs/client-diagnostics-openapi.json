@@ -1,0 +1,4558 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "DataGate client diagnostics API",
+    "version": "1.0.0",
+    "description": "Generated from DataGateMonitor.SharedModels 1.0.94 (System.Text.Json schema exporter). Wire values are strings; see docs/client-diagnostics-api.md for enum values, limits and lifecycle rules."
+  },
+  "paths": {
+    "/api/v1/client-diagnostics/ingest": {
+      "post": {
+        "summary": "Submit one diagnostic report",
+        "tags": [
+          "ClientDiagnostics"
+        ],
+        "description": "Anonymous allowed. A valid Bearer token only attaches the user id from signed claims. Headers X-Client-Name / X-Client-Version are optional here.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientDiagnosticReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted, Duplicate, Disabled or per-report results (batch)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticIngestResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or rejected report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticIngestResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticIngestResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry-After header (seconds).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticIngestResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable. Retry-After header (seconds). Keep the report queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticIngestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/batch": {
+      "post": {
+        "summary": "Submit up to 50 reports",
+        "tags": [
+          "ClientDiagnostics"
+        ],
+        "description": "Anonymous allowed. A valid Bearer token only attaches the user id from signed claims. Headers X-Client-Name / X-Client-Version are optional here.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientDiagnosticBatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted, Duplicate, Disabled or per-report results (batch)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticBatchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or rejected report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticIngestResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticIngestResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry-After header (seconds).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticIngestResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporarily unavailable. Retry-After header (seconds). Keep the report queued.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticIngestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/policy": {
+      "get": {
+        "summary": "Read the reconnection / diagnostics policy",
+        "tags": [
+          "ClientDiagnostics"
+        ],
+        "description": "Anonymous. Cache for policyCacheSeconds (also sent as Cache-Control). On any error keep legacy behavior.",
+        "parameters": [
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "Overrides X-Client-Name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clientVersion",
+            "in": "query",
+            "required": false,
+            "description": "Overrides X-Client-Version",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticPolicyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/summary": {
+      "get": {
+        "summary": "Aggregated metrics with explicit denominators",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fromUtc",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive start, ISO-8601 UTC. Default: toUtc-7d",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toUtc",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive end. Default: now",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clientVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "osVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serverId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "failureReason",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recovered",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "timeseries: hour|day",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticSummaryDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/reports": {
+      "get": {
+        "summary": "Paged raw reports",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fromUtc",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive start, ISO-8601 UTC. Default: toUtc-7d",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toUtc",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive end. Default: now",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clientVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "osVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serverId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "failureReason",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recovered",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "timeseries: hour|day",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticReportListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/reports/{reportId}": {
+      "get": {
+        "summary": "One report",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/sessions/{connectionSessionId}": {
+      "get": {
+        "summary": "One connection session timeline",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "connectionSessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticSessionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/servers": {
+      "get": {
+        "summary": "Per-server stats and availability",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fromUtc",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive start, ISO-8601 UTC. Default: toUtc-7d",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toUtc",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive end. Default: now",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clientVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "osVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serverId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "failureReason",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recovered",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "timeseries: hour|day",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticServerListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/servers/{serverId}": {
+      "get": {
+        "summary": "One server",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "serverId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "fromUtc",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive start, ISO-8601 UTC. Default: toUtc-7d",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toUtc",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive end. Default: now",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clientVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "osVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serverId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "failureReason",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recovered",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "timeseries: hour|day",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticServerStatsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/failures": {
+      "get": {
+        "summary": "Failure breakdowns",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fromUtc",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive start, ISO-8601 UTC. Default: toUtc-7d",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toUtc",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive end. Default: now",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clientVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "osVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serverId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "failureReason",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recovered",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "timeseries: hour|day",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticFailureStatsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/failover": {
+      "get": {
+        "summary": "Reconnect / failover stats",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fromUtc",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive start, ISO-8601 UTC. Default: toUtc-7d",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toUtc",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive end. Default: now",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clientVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "osVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serverId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "failureReason",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recovered",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "timeseries: hour|day",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticFailoverStatsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/versions": {
+      "get": {
+        "summary": "Per platform/version stats",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fromUtc",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive start, ISO-8601 UTC. Default: toUtc-7d",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toUtc",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive end. Default: now",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clientVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "osVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serverId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "failureReason",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recovered",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "timeseries: hour|day",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticVersionListDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/network-availability": {
+      "get": {
+        "summary": "Per network type/country stats",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fromUtc",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive start, ISO-8601 UTC. Default: toUtc-7d",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toUtc",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive end. Default: now",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clientVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "osVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serverId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "failureReason",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recovered",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "timeseries: hour|day",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticNetworkAvailabilityDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/client-diagnostics/admin/timeseries": {
+      "get": {
+        "summary": "Bucketed time series",
+        "tags": [
+          "ClientDiagnosticsAdmin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "fromUtc",
+            "in": "query",
+            "required": false,
+            "description": "Inclusive start, ISO-8601 UTC. Default: toUtc-7d",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "toUtc",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive end. Default: now",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "clientVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "osVersion",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serverId",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "transport",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "networkType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "failureReason",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recovered",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "reports only",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "timeseries: hour|day",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientDiagnosticTimeSeriesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or too wide range"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Not an Admin"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ClientDiagnosticReportRequest": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "reportId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "connectionSessionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "sequenceNumber": {
+            "type": "integer",
+            "nullable": true
+          },
+          "installationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "occurredAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "nullable": true
+          },
+          "client": {
+            "type": "object",
+            "properties": {
+              "platform": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "buildNumber": {
+                "type": "string",
+                "nullable": true
+              },
+              "osVersion": {
+                "type": "string",
+                "nullable": true
+              },
+              "architecture": {
+                "type": "string",
+                "nullable": true
+              },
+              "deviceModel": {
+                "type": "string",
+                "nullable": true
+              },
+              "engineVersion": {
+                "type": "string",
+                "nullable": true
+              }
+            },
+            "required": [
+              "platform",
+              "version"
+            ]
+          },
+          "network": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "nullable": true
+              },
+              "internetAvailable": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "backendAvailable": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "networkChanged": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "ipv4Available": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "ipv6Available": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "uploadedThroughVpn": {
+                "type": "boolean",
+                "nullable": true
+              }
+            },
+            "nullable": true
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "serverId": {
+                "type": "integer",
+                "nullable": true
+              },
+              "protocol": {
+                "type": "string",
+                "nullable": true
+              },
+              "transport": {
+                "type": "string",
+                "nullable": true
+              },
+              "selectionMode": {
+                "type": "string",
+                "nullable": true
+              },
+              "connectedDurationMs": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            "nullable": true
+          },
+          "failure": {
+            "type": "object",
+            "properties": {
+              "stage": {
+                "type": "string",
+                "nullable": true
+              },
+              "reason": {
+                "type": "string",
+                "nullable": true
+              },
+              "nativeErrorCode": {
+                "type": "integer",
+                "nullable": true
+              },
+              "userInitiated": {
+                "type": "boolean",
+                "nullable": true
+              }
+            },
+            "nullable": true
+          },
+          "recovery": {
+            "type": "object",
+            "properties": {
+              "sameServerAttempts": {
+                "type": "integer",
+                "nullable": true
+              },
+              "alternativeServerAttempts": {
+                "type": "integer",
+                "nullable": true
+              },
+              "recovered": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "originalServerId": {
+                "type": "integer",
+                "nullable": true
+              },
+              "newServerId": {
+                "type": "integer",
+                "nullable": true
+              },
+              "durationMs": {
+                "type": "integer",
+                "nullable": true
+              }
+            },
+            "nullable": true
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attemptId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "serverId": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "protocol": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "transport": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "stage": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "result": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "result"
+              ]
+            },
+            "nullable": true
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "offsetMs": {
+                  "type": "integer"
+                },
+                "eventType": {
+                  "type": "string"
+                },
+                "stage": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "reason": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "serverId": {
+                  "type": "integer",
+                  "nullable": true
+                }
+              },
+              "required": [
+                "offsetMs",
+                "eventType"
+              ]
+            },
+            "nullable": true
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "reportId",
+          "occurredAtUtc",
+          "eventType",
+          "client"
+        ]
+      },
+      "ClientDiagnosticBatchRequest": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "schemaVersion": {
+                  "type": "integer"
+                },
+                "reportId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "connectionSessionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "attemptId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "sequenceNumber": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "installationId": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "occurredAtUtc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "eventType": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "client": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "buildNumber": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "osVersion": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "architecture": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "deviceModel": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "engineVersion": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                },
+                "network": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "internetAvailable": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "backendAvailable": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "networkChanged": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "ipv4Available": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "ipv6Available": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "uploadedThroughVpn": {
+                      "type": "boolean",
+                      "nullable": true
+                    }
+                  },
+                  "nullable": true
+                },
+                "connection": {
+                  "type": "object",
+                  "properties": {
+                    "serverId": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "protocol": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "transport": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "selectionMode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "connectedDurationMs": {
+                      "type": "integer",
+                      "nullable": true
+                    }
+                  },
+                  "nullable": true
+                },
+                "failure": {
+                  "type": "object",
+                  "properties": {
+                    "stage": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "nativeErrorCode": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "userInitiated": {
+                      "type": "boolean",
+                      "nullable": true
+                    }
+                  },
+                  "nullable": true
+                },
+                "recovery": {
+                  "type": "object",
+                  "properties": {
+                    "sameServerAttempts": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "alternativeServerAttempts": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "recovered": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "originalServerId": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "newServerId": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "durationMs": {
+                      "type": "integer",
+                      "nullable": true
+                    }
+                  },
+                  "nullable": true
+                },
+                "attempts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "attemptId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      },
+                      "serverId": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "protocol": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "transport": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "stage": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "result": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "durationMs": {
+                        "type": "integer",
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "nullable": true
+                },
+                "timeline": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "offsetMs": {
+                        "type": "integer"
+                      },
+                      "eventType": {
+                        "type": "string"
+                      },
+                      "stage": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "reason": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "serverId": {
+                        "type": "integer",
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "nullable": true
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "reports"
+        ]
+      },
+      "ClientDiagnosticIngestResponse": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "ClientDiagnosticBatchResponse": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "integer"
+          },
+          "duplicates": {
+            "type": "integer"
+          },
+          "rejected": {
+            "type": "integer"
+          },
+          "retryLater": {
+            "type": "integer"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "reportId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "status": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "message": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "retryAfterSeconds": {
+                  "type": "integer",
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClientDiagnosticPolicyResponse": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "policyVersion": {
+            "type": "integer"
+          },
+          "diagnosticsEnabled": {
+            "type": "boolean"
+          },
+          "connectionReportsEnabled": {
+            "type": "boolean"
+          },
+          "failureReportsEnabled": {
+            "type": "boolean"
+          },
+          "automaticFailoverEnabled": {
+            "type": "boolean"
+          },
+          "manualSelectionFailoverEnabled": {
+            "type": "boolean"
+          },
+          "sameServerRetryCount": {
+            "type": "integer"
+          },
+          "transportTimeoutMs": {
+            "type": "integer"
+          },
+          "vpnHandshakeTimeoutMs": {
+            "type": "integer"
+          },
+          "maxAlternativeServers": {
+            "type": "integer"
+          },
+          "serverCooldownSeconds": {
+            "type": "integer"
+          },
+          "maxRecoveryDurationSeconds": {
+            "type": "integer"
+          },
+          "initialRecoveryDelaySeconds": {
+            "type": "integer"
+          },
+          "maxRecoveryDelaySeconds": {
+            "type": "integer"
+          },
+          "retryJitterPercent": {
+            "type": "integer"
+          },
+          "policyCacheSeconds": {
+            "type": "integer"
+          },
+          "successfulSessionSampleRate": {
+            "type": "number"
+          },
+          "maxBatchReports": {
+            "type": "integer"
+          },
+          "maxReportBytes": {
+            "type": "integer"
+          },
+          "importedProfilesAutoReplacementAllowed": {
+            "type": "boolean",
+            "description": "Always false: imported VPN profiles are never replaced automatically."
+          }
+        }
+      },
+      "ClientEnvironmentDto": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "buildNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "osVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "architecture": {
+            "type": "string",
+            "nullable": true
+          },
+          "deviceModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "engineVersion": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ClientNetworkDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "internetAvailable": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "backendAvailable": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "networkChanged": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "ipv4Available": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "ipv6Available": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "uploadedThroughVpn": {
+            "type": "boolean",
+            "nullable": true
+          }
+        }
+      },
+      "ClientConnectionDto": {
+        "type": "object",
+        "properties": {
+          "serverId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "protocol": {
+            "type": "string",
+            "nullable": true
+          },
+          "transport": {
+            "type": "string",
+            "nullable": true
+          },
+          "selectionMode": {
+            "type": "string",
+            "nullable": true
+          },
+          "connectedDurationMs": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "ClientFailureDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "nativeErrorCode": {
+            "type": "integer",
+            "nullable": true
+          },
+          "userInitiated": {
+            "type": "boolean",
+            "nullable": true
+          }
+        }
+      },
+      "ConnectionRecoveryDto": {
+        "type": "object",
+        "properties": {
+          "sameServerAttempts": {
+            "type": "integer",
+            "nullable": true
+          },
+          "alternativeServerAttempts": {
+            "type": "integer",
+            "nullable": true
+          },
+          "recovered": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "originalServerId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "newServerId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "durationMs": {
+            "type": "integer",
+            "nullable": true
+          }
+        }
+      },
+      "ConnectionAttemptDto": {
+        "type": "object",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "serverId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "protocol": {
+            "type": "string",
+            "nullable": true
+          },
+          "transport": {
+            "type": "string",
+            "nullable": true
+          },
+          "stage": {
+            "type": "string",
+            "nullable": true
+          },
+          "result": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "durationMs": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "result"
+        ]
+      },
+      "ConnectionTimelineEventDto": {
+        "type": "object",
+        "properties": {
+          "offsetMs": {
+            "type": "integer"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "serverId": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "offsetMs",
+          "eventType"
+        ]
+      },
+      "ClientDiagnosticSummaryDto": {
+        "type": "object",
+        "properties": {
+          "fromUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "toUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalReports": {
+            "type": "integer"
+          },
+          "distinctInstallations": {
+            "type": "integer"
+          },
+          "reportsWithoutSession": {
+            "type": "integer"
+          },
+          "logicalSessions": {
+            "type": "integer"
+          },
+          "distinctAttempts": {
+            "type": "integer"
+          },
+          "establishedSessions": {
+            "type": "integer"
+          },
+          "failedSessions": {
+            "type": "integer"
+          },
+          "policyRejectedSessions": {
+            "type": "integer"
+          },
+          "cancelledSessions": {
+            "type": "integer"
+          },
+          "incompleteSessions": {
+            "type": "integer"
+          },
+          "unexpectedDisconnections": {
+            "type": "integer"
+          },
+          "userInitiatedDisconnections": {
+            "type": "integer"
+          },
+          "allServersFailedCount": {
+            "type": "integer"
+          },
+          "recoveryBudgetExhaustedCount": {
+            "type": "integer"
+          },
+          "connectionSuccessRate": {
+            "type": "object",
+            "properties": {
+              "numerator": {
+                "type": "integer"
+              },
+              "denominator": {
+                "type": "integer"
+              },
+              "rate": {
+                "type": "number",
+                "nullable": true
+              },
+              "definition": {
+                "type": "string"
+              }
+            }
+          },
+          "attemptSuccessRate": {
+            "type": "object",
+            "properties": {
+              "numerator": {
+                "type": "integer"
+              },
+              "denominator": {
+                "type": "integer"
+              },
+              "rate": {
+                "type": "number",
+                "nullable": true
+              },
+              "definition": {
+                "type": "string"
+              }
+            }
+          },
+          "reconnectSuccessRate": {
+            "type": "object",
+            "properties": {
+              "numerator": {
+                "type": "integer"
+              },
+              "denominator": {
+                "type": "integer"
+              },
+              "rate": {
+                "type": "number",
+                "nullable": true
+              },
+              "definition": {
+                "type": "string"
+              }
+            }
+          },
+          "failoverSuccessRate": {
+            "type": "object",
+            "properties": {
+              "numerator": {
+                "type": "integer"
+              },
+              "denominator": {
+                "type": "integer"
+              },
+              "rate": {
+                "type": "number",
+                "nullable": true
+              },
+              "definition": {
+                "type": "string"
+              }
+            }
+          },
+          "avgConnectionEstablishmentMs": {
+            "type": "number",
+            "nullable": true
+          },
+          "avgRecoveryDurationMs": {
+            "type": "number",
+            "nullable": true
+          },
+          "connectedDurationP50Ms": {
+            "type": "number",
+            "nullable": true
+          },
+          "connectedDurationP95Ms": {
+            "type": "number",
+            "nullable": true
+          },
+          "connectedDurationP99Ms": {
+            "type": "number",
+            "nullable": true
+          },
+          "topFailureStages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "topFailureReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/properties/topFailureStages/items"
+            }
+          },
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "instrumentedClientsOnly": {
+                "type": "boolean"
+              },
+              "successfulSessionSampleRate": {
+                "type": "number"
+              },
+              "successRateMayBeBiased": {
+                "type": "boolean"
+              },
+              "sampleSize": {
+                "type": "integer"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "unexpectedDisconnectEvents": {
+            "type": "integer"
+          },
+          "reconnectEvents": {
+            "type": "integer"
+          },
+          "sessionsRecovered": {
+            "type": "integer"
+          },
+          "sessionsWithPolicyEvent": {
+            "type": "integer"
+          },
+          "sessionsEstablishedAfterFailure": {
+            "type": "integer"
+          }
+        }
+      },
+      "ClientDiagnosticReportDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "reportId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "connectionSessionId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "attemptId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "sequenceNumber": {
+            "type": "integer",
+            "nullable": true
+          },
+          "installationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "userId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "occurredAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "clientVersion": {
+            "type": "string"
+          },
+          "buildNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "osVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "architecture": {
+            "type": "string",
+            "nullable": true
+          },
+          "deviceModel": {
+            "type": "string",
+            "nullable": true
+          },
+          "engineVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "networkType": {
+            "type": "string",
+            "nullable": true
+          },
+          "internetAvailable": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "backendAvailable": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "countryCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "asn": {
+            "type": "integer",
+            "nullable": true
+          },
+          "networkAttributionSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "networkAttributionConfidence": {
+            "type": "string",
+            "nullable": true
+          },
+          "serverId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "protocol": {
+            "type": "string",
+            "nullable": true
+          },
+          "transport": {
+            "type": "string",
+            "nullable": true
+          },
+          "selectionMode": {
+            "type": "string",
+            "nullable": true
+          },
+          "connectedDurationMs": {
+            "type": "integer",
+            "nullable": true
+          },
+          "failureStage": {
+            "type": "string",
+            "nullable": true
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "nativeErrorCode": {
+            "type": "integer",
+            "nullable": true
+          },
+          "userInitiated": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "recovered": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "sameServerAttempts": {
+            "type": "integer",
+            "nullable": true
+          },
+          "alternativeServerAttempts": {
+            "type": "integer",
+            "nullable": true
+          },
+          "originalServerId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "newServerId": {
+            "type": "integer",
+            "nullable": true
+          },
+          "recoveryDurationMs": {
+            "type": "integer",
+            "nullable": true
+          },
+          "schemaVersion": {
+            "type": "integer"
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attemptId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "serverId": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "protocol": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "transport": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "stage": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "result": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "durationMs": {
+                  "type": "integer",
+                  "nullable": true
+                }
+              }
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "offsetMs": {
+                  "type": "integer"
+                },
+                "eventType": {
+                  "type": "string"
+                },
+                "stage": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "reason": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "serverId": {
+                  "type": "integer",
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClientDiagnosticReportListDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "reportId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "connectionSessionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "attemptId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "sequenceNumber": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "installationId": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "userId": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "occurredAtUtc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "receivedAtUtc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "eventType": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "platform": {
+                  "type": "string"
+                },
+                "clientVersion": {
+                  "type": "string"
+                },
+                "buildNumber": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "osVersion": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "architecture": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "deviceModel": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "engineVersion": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "networkType": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "internetAvailable": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "backendAvailable": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "countryCode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "asn": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "networkAttributionSource": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "networkAttributionConfidence": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "serverId": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "protocol": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "transport": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "selectionMode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "connectedDurationMs": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "failureStage": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "failureReason": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "nativeErrorCode": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "userInitiated": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "recovered": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "sameServerAttempts": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "alternativeServerAttempts": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "originalServerId": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "newServerId": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "recoveryDurationMs": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "schemaVersion": {
+                  "type": "integer"
+                },
+                "attempts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "attemptId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      },
+                      "serverId": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "protocol": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "transport": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "stage": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "result": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "durationMs": {
+                        "type": "integer",
+                        "nullable": true
+                      }
+                    }
+                  }
+                },
+                "timeline": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "offsetMs": {
+                        "type": "integer"
+                      },
+                      "eventType": {
+                        "type": "string"
+                      },
+                      "stage": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "reason": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "serverId": {
+                        "type": "integer",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClientDiagnosticSessionDto": {
+        "type": "object",
+        "properties": {
+          "connectionSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstEventUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastEventUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reportCount": {
+            "type": "integer"
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "recovered": {
+            "type": "boolean"
+          },
+          "serversTried": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "reportId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "connectionSessionId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "attemptId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "sequenceNumber": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "installationId": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "userId": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "occurredAtUtc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "receivedAtUtc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "eventType": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "platform": {
+                  "type": "string"
+                },
+                "clientVersion": {
+                  "type": "string"
+                },
+                "buildNumber": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "osVersion": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "architecture": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "deviceModel": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "engineVersion": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "networkType": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "internetAvailable": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "backendAvailable": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "countryCode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "asn": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "networkAttributionSource": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "networkAttributionConfidence": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "serverId": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "protocol": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "transport": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "selectionMode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "connectedDurationMs": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "failureStage": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "failureReason": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "nativeErrorCode": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "userInitiated": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "recovered": {
+                  "type": "boolean",
+                  "nullable": true
+                },
+                "sameServerAttempts": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "alternativeServerAttempts": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "originalServerId": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "newServerId": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "recoveryDurationMs": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "schemaVersion": {
+                  "type": "integer"
+                },
+                "attempts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "attemptId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "nullable": true
+                      },
+                      "serverId": {
+                        "type": "integer",
+                        "nullable": true
+                      },
+                      "protocol": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "transport": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "stage": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "result": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "durationMs": {
+                        "type": "integer",
+                        "nullable": true
+                      }
+                    }
+                  }
+                },
+                "timeline": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "offsetMs": {
+                        "type": "integer"
+                      },
+                      "eventType": {
+                        "type": "string"
+                      },
+                      "stage": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "reason": {
+                        "type": "string",
+                        "nullable": true
+                      },
+                      "serverId": {
+                        "type": "integer",
+                        "nullable": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClientDiagnosticServerStatsDto": {
+        "type": "object",
+        "properties": {
+          "serverId": {
+            "type": "integer"
+          },
+          "serverName": {
+            "type": "string",
+            "nullable": true
+          },
+          "serverExists": {
+            "type": "boolean"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "succeeded": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "failureRate": {
+            "type": "number",
+            "nullable": true
+          },
+          "distinctInstallations": {
+            "type": "integer"
+          },
+          "distinctAsns": {
+            "type": "integer"
+          },
+          "distinctCountries": {
+            "type": "integer"
+          },
+          "failoverAwayCount": {
+            "type": "integer"
+          },
+          "failoverSucceededToThisServer": {
+            "type": "integer"
+          },
+          "failureStages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "failureReasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/properties/failureStages/items"
+            }
+          },
+          "availability": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string"
+              },
+              "serverReportsOnline": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "rfProbeReportsAvailable": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "uncertainty": {
+                "type": "string"
+              },
+              "historicalEvidence": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "SnapshotHistory",
+                      "CurrentFallback",
+                      "None"
+                    ]
+                  },
+                  "coverage": {
+                    "type": "number"
+                  },
+                  "firstObservationUtc": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "lastObservationUtc": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "onlineShare": {
+                    "type": "number",
+                    "nullable": true
+                  },
+                  "rfProbeUnavailableShare": {
+                    "type": "number",
+                    "nullable": true
+                  }
+                }
+              },
+              "currentHealth": {
+                "type": "object",
+                "properties": {
+                  "exists": {
+                    "type": "boolean"
+                  },
+                  "isOnline": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "rfProbeAvailable": {
+                    "type": "boolean",
+                    "nullable": true
+                  },
+                  "availabilityMonitoringEnabled": {
+                    "type": "boolean"
+                  },
+                  "probeCheckedAtUtc": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
+                  "probeAgeSeconds": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "probeIsStale": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          },
+          "failuresWithAsn": {
+            "type": "integer"
+          },
+          "failuresWithCountry": {
+            "type": "integer"
+          },
+          "topFailureAsnShare": {
+            "type": "number",
+            "nullable": true
+          },
+          "topFailureCountryShare": {
+            "type": "number",
+            "nullable": true
+          },
+          "topFailureAsns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "topFailureCountries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClientDiagnosticServerListDto": {
+        "type": "object",
+        "properties": {
+          "fromUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "toUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "serverId": {
+                  "type": "integer"
+                },
+                "serverName": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "serverExists": {
+                  "type": "boolean"
+                },
+                "attempts": {
+                  "type": "integer"
+                },
+                "succeeded": {
+                  "type": "integer"
+                },
+                "failed": {
+                  "type": "integer"
+                },
+                "failureRate": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "distinctInstallations": {
+                  "type": "integer"
+                },
+                "distinctAsns": {
+                  "type": "integer"
+                },
+                "distinctCountries": {
+                  "type": "integer"
+                },
+                "failoverAwayCount": {
+                  "type": "integer"
+                },
+                "failoverSucceededToThisServer": {
+                  "type": "integer"
+                },
+                "failureStages": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "failureReasons": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/properties/items/items/properties/failureStages/items"
+                  }
+                },
+                "availability": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string"
+                    },
+                    "confidence": {
+                      "type": "string"
+                    },
+                    "serverReportsOnline": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "rfProbeReportsAvailable": {
+                      "type": "boolean",
+                      "nullable": true
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "uncertainty": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClientDiagnosticFailureStatsDto": {
+        "type": "object",
+        "properties": {
+          "fromUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "toUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "byStage": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "byReason": {
+            "type": "array",
+            "items": {
+              "$ref": "#/properties/byStage/items"
+            }
+          },
+          "byNetworkType": {
+            "type": "array",
+            "items": {
+              "$ref": "#/properties/byStage/items"
+            }
+          },
+          "byCountry": {
+            "type": "array",
+            "items": {
+              "$ref": "#/properties/byStage/items"
+            }
+          },
+          "byAsn": {
+            "type": "array",
+            "items": {
+              "$ref": "#/properties/byStage/items"
+            }
+          },
+          "byServer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/properties/byStage/items"
+            }
+          },
+          "excludedNonInfrastructure": {
+            "type": "array",
+            "items": {
+              "$ref": "#/properties/byStage/items"
+            }
+          }
+        }
+      },
+      "ClientDiagnosticFailoverStatsDto": {
+        "type": "object",
+        "properties": {
+          "fromUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "toUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sessionsWithRecoveryActivity": {
+            "type": "integer"
+          },
+          "reconnectSuccessRate": {
+            "type": "object",
+            "properties": {
+              "numerator": {
+                "type": "integer"
+              },
+              "denominator": {
+                "type": "integer"
+              },
+              "rate": {
+                "type": "number",
+                "nullable": true
+              },
+              "definition": {
+                "type": "string"
+              }
+            }
+          },
+          "failoverSuccessRate": {
+            "type": "object",
+            "properties": {
+              "numerator": {
+                "type": "integer"
+              },
+              "denominator": {
+                "type": "integer"
+              },
+              "rate": {
+                "type": "number",
+                "nullable": true
+              },
+              "definition": {
+                "type": "string"
+              }
+            }
+          },
+          "allServersFailed": {
+            "type": "integer"
+          },
+          "recoveryBudgetExhausted": {
+            "type": "integer"
+          },
+          "avgRecoveryDurationMs": {
+            "type": "number",
+            "nullable": true
+          },
+          "avgSameServerAttempts": {
+            "type": "number",
+            "nullable": true
+          },
+          "avgAlternativeServerAttempts": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "ClientDiagnosticVersionStatsDto": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string"
+          },
+          "clientVersion": {
+            "type": "string"
+          },
+          "reports": {
+            "type": "integer"
+          },
+          "sessions": {
+            "type": "integer"
+          },
+          "establishedSessions": {
+            "type": "integer"
+          },
+          "failedSessions": {
+            "type": "integer"
+          },
+          "failureRate": {
+            "type": "number",
+            "nullable": true
+          },
+          "distinctInstallations": {
+            "type": "integer"
+          }
+        }
+      },
+      "ClientDiagnosticVersionListDto": {
+        "type": "object",
+        "properties": {
+          "fromUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "toUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "platform": {
+                  "type": "string"
+                },
+                "clientVersion": {
+                  "type": "string"
+                },
+                "reports": {
+                  "type": "integer"
+                },
+                "sessions": {
+                  "type": "integer"
+                },
+                "establishedSessions": {
+                  "type": "integer"
+                },
+                "failedSessions": {
+                  "type": "integer"
+                },
+                "failureRate": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "distinctInstallations": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClientDiagnosticNetworkAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "fromUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "toUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "networkType": {
+                  "type": "string"
+                },
+                "countryCode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "reports": {
+                  "type": "integer"
+                },
+                "sessions": {
+                  "type": "integer"
+                },
+                "establishedSessions": {
+                  "type": "integer"
+                },
+                "failedSessions": {
+                  "type": "integer"
+                },
+                "failureRate": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "backendUnreachableReports": {
+                  "type": "integer"
+                },
+                "internetUnavailableReports": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClientDiagnosticTimeSeriesDto": {
+        "type": "object",
+        "properties": {
+          "fromUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "toUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bucketStartUtc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "reports": {
+                  "type": "integer"
+                },
+                "established": {
+                  "type": "integer"
+                },
+                "failures": {
+                  "type": "integer"
+                },
+                "disconnections": {
+                  "type": "integer"
+                },
+                "failovers": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
